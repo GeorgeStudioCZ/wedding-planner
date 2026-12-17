@@ -1,5 +1,5 @@
-import FakturacePripravujeme from "@/components/FakturacePripravujeme"
+import FakturaSeznam from "@/components/FakturaSeznam"
 
 export default function Page() {
-  return <FakturacePripravujeme titulek="Cenové nabídky" popis="Nabídky s vlastní číselnou řadou" etapa="Později: cenové nabídky" />
+  return <FakturaSeznam typ="nabidka" titulek="Cenové nabídky" popis="Nabídky s vlastní číselnou řadou" nova="/fakturace/nova?typ=nabidka" />
 }

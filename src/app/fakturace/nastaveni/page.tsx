@@ -74,7 +74,7 @@ function Obrazek({ titulek, kod, path, onZmena }: { titulek: string; kod: string
       <div style={{ display: "flex", gap: 8, marginTop: 6, alignItems: "center" }}>
         <label style={{ ...btn, padding: "5px 10px", fontSize: 12 }}>
           {busy ? "Nahrávám…" : path ? "Nahradit" : "Nahrát"}
-          <input type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" style={{ display: "none" }} disabled={busy}
+          <input type="file" accept="image/png,image/jpeg" style={{ display: "none" }} disabled={busy}
             onChange={e => { const f = e.target.files?.[0]; if (f) nahraj(f); e.target.value = "" }} />
         </label>
         {path && <button type="button" onClick={() => onZmena(null)} style={{ ...btn, padding: "5px 10px", fontSize: 12, color: "#b91c1c" }}>Odebrat</button>}

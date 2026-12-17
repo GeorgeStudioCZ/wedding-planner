@@ -1,5 +1,5 @@
-import FakturacePripravujeme from "@/components/FakturacePripravujeme"
+import FakturaSeznam from "@/components/FakturaSeznam"
 
 export default function Page() {
-  return <FakturacePripravujeme titulek="Zálohové faktury" popis="Zálohy a jejich převod na ostrou fakturu" etapa="Etapa 3: zálohové faktury" />
+  return <FakturaSeznam typ="zaloha" titulek="Zálohové faktury" popis="Zálohy vystavené z CRM" nova="/fakturace/nova?typ=zaloha" />
 }

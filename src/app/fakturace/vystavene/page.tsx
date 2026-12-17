@@ -1,5 +1,5 @@
-import FakturacePripravujeme from "@/components/FakturacePripravujeme"
+import FakturaSeznam from "@/components/FakturaSeznam"
 
 export default function Page() {
-  return <FakturacePripravujeme titulek="Vystavené faktury" popis="Seznam faktur napříč projekty, filtry a vystavení nové faktury" etapa="Etapa 2: vystavení faktury a PDF" />
+  return <FakturaSeznam typ="faktura" titulek="Vystavené faktury" popis="Faktury napříč projekty, filtry podle projektu a stavu" nova="/fakturace/nova?typ=faktura" />
 }

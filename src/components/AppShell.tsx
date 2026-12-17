@@ -99,7 +99,7 @@ export default function AppShell({ module, children, extraActions }: { module: A
   }
 
   const ctaLabel = module === "fak" ? "Nová faktura" : module === "wed" ? "Nová zakázka" : module === "van" ? "Nová rezervace" : "Nová aktivita"
-  const ctaHref  = module === "fak" ? "/fakturace/vystavene" : module === "wed" ? "/svatby/zakazky/nova" : module === "van" ? "/pujcovna/kalendar?nova=1" : "/george"
+  const ctaHref  = module === "fak" ? "/fakturace/nova" : module === "wed" ? "/svatby/zakazky/nova" : module === "van" ? "/pujcovna/kalendar?nova=1" : "/george"
   const accent   = module === "fak"
     ? "linear-gradient(135deg, var(--fak-grad-a), var(--fak-grad-b))"
     : module === "wed"
