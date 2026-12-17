@@ -202,11 +202,16 @@ function FakturaPageInner() {
       <div style={{ padding: "24px 24px 48px", maxWidth: 1100, margin: "0 auto" }}>
 
         {/* Nadpis */}
-        <div style={{ marginBottom: 16 }}>
-          <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--ink)", margin: 0 }}>Fakturace</h1>
-          <p style={{ fontSize: 13, color: "var(--muted)", margin: "4px 0 0" }}>
-            Zálohy, faktury a dobropisy vystavené přes CRM napříč všemi projekty
-          </p>
+        <div style={{ marginBottom: 16, display: "flex", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
+          <div>
+            <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--ink)", margin: 0 }}>Fakturace</h1>
+            <p style={{ fontSize: 13, color: "var(--muted)", margin: "4px 0 0" }}>
+              Zálohy, faktury a dobropisy vystavené přes CRM napříč všemi projekty
+            </p>
+          </div>
+          <Link href={`/fakturace/nastaveni?from=${from}`} style={{ marginLeft: "auto", padding: "8px 14px", borderRadius: 9, border: "1px solid var(--line)", background: "var(--surface)", color: "var(--ink)", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
+            Nastavení fakturace
+          </Link>
         </div>
 
         {chyba && (
