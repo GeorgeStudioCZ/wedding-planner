@@ -24,7 +24,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
     const doklad: PdfDoklad = {
       typ: d.typ, cislo: d.cislo, vs: d.vs, mena: d.mena, castka: Number(d.castka),
       datum_vystaveni: d.datum_vystaveni, datum_splatnosti: d.datum_splatnosti,
-      zpusob_platby: d.zpusob_platby, poznamka: d.poznamka, odberatel: d.odberatel, vystavovatel: d.vystavovatel,
+      zpusob_platby: d.zpusob_platby, zpusob_doruceni: d.zpusob_doruceni, poznamka: d.poznamka, odberatel: d.odberatel, vystavovatel: d.vystavovatel,
     }
     const polozky: PdfPolozka[] = (pol ?? []).map(p => ({
       nazev: p.nazev, popis: p.popis, mnozstvi: Number(p.mnozstvi), jednotka: p.jednotka,

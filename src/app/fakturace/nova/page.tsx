@@ -40,7 +40,9 @@ function NovaInner() {
   const [odb, setOdb] = useState({ jmeno: "", ico: "", dic: "", ulice: "", mesto: "", psc: "", email: "" })
   const [vystaveni, setVystaveni] = useState(lokalniDatum(new Date()))
   const [splatnostRuce, setSplatnostRuce] = useState<string | null>(null)
-  const [zpusob, setZpusob] = useState("Převodem")
+  const [zpusobRuce, setZpusob] = useState<string | null>(null)
+  const [doruceni, setDoruceni] = useState("")
+  const [seznamy, setSeznamy] = useState<{ typ: "uhrada" | "doruceni"; nazev: string }[]>([])
   const [poznamka, setPoznamka] = useState("")
   const [rucne, setRucne] = useState(false)
   const [cisloRucne, setCisloRucne] = useState("")
@@ -59,6 +61,13 @@ function NovaInner() {
       setProjektId(cur => cur ?? pr[0]?.id ?? null)
     })
   }, [])
+
+  useEffect(() => {
+    supabase.from("fakt_ciselniky").select("typ, nazev").order("poradi").order("id")
+      .then(({ data }) => setSeznamy((data ?? []) as { typ: "uhrada" | "doruceni"; nazev: string }[]))
+  }, [])
+  const uhrady = seznamy.filter(s => s.typ === "uhrada")
+  const zpusob = zpusobRuce ?? uhrady[0]?.nazev ?? "Převodem"
 
   const projekt = projekty.find(p => p.id === projektId)
   const splatnost = splatnostRuce ?? plusDny(vystaveni, projekt?.splatnost_dni ?? 7)
@@ -97,7 +106,7 @@ function NovaInner() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           typ, projekt_id: projektId, zakaznik_id: zakaznikId, odberatel: odb,
-          datum_vystaveni: vystaveni, datum_splatnosti: splatnost, zpusob_platby: zpusob, poznamka,
+          datum_vystaveni: vystaveni, datum_splatnosti: splatnost, zpusob_platby: zpusob, zpusob_doruceni: doruceni, poznamka,
           cislo_rucne: rucne ? cisloRucne.trim() : "",
           polozky: platne.map(p => ({ nazev: p.nazev, popis: p.popis, mnozstvi: num(p.mnozstvi), jednotka: p.jednotka, cena: num(p.cena) })),
         }),
@@ -128,7 +137,17 @@ function NovaInner() {
             </Pole>
             <Pole label="Datum vystavení"><input type="date" style={inp} value={vystaveni} onChange={e => setVystaveni(e.target.value)} /></Pole>
             <Pole label={typ === "nabidka" ? "Platnost do" : "Datum splatnosti"}><input type="date" style={inp} value={splatnost} onChange={e => setSplatnostRuce(e.target.value)} /></Pole>
-            <Pole label="Způsob úhrady"><input style={inp} value={zpusob} onChange={e => setZpusob(e.target.value)} /></Pole>
+            <Pole label="Způsob úhrady">
+              <select style={inp} value={zpusob} onChange={e => setZpusob(e.target.value)}>
+                {uhrady.map(s => <option key={s.nazev} value={s.nazev}>{s.nazev}</option>)}
+              </select>
+            </Pole>
+            <Pole label="Způsob doručení">
+              <select style={inp} value={doruceni} onChange={e => setDoruceni(e.target.value)}>
+                <option value="">— neuvádět —</option>
+                {seznamy.filter(s => s.typ === "doruceni").map(s => <option key={s.nazev} value={s.nazev}>{s.nazev}</option>)}
+              </select>
+            </Pole>
           </div>
           {projektChybi && (
             <div style={{ marginTop: 12, padding: "9px 12px", borderRadius: 9, background: "#fef3c7", color: "#92400e", fontSize: 13 }}>

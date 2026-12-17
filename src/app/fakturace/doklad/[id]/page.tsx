@@ -10,7 +10,7 @@ type Doklad = {
   id: number; typ: "faktura" | "zaloha" | "nabidka" | "dobropis"; cislo: string; stav: "vystavena" | "zaplacena" | "storno"
   odberatel: { jmeno?: string; ico?: string; dic?: string; ulice?: string; mesto?: string; psc?: string; email?: string }
   vystavovatel: { obchodni_jmeno?: string | null; nazev?: string; kod?: string }
-  datum_vystaveni: string; datum_splatnosti: string; zpusob_platby: string; vs: string; poznamka: string | null
+  datum_vystaveni: string; datum_splatnosti: string; zpusob_platby: string; zpusob_doruceni: string | null; vs: string; poznamka: string | null
   castka: number; zaplaceno_at: string | null; rucne_zadano: boolean
 }
 type Polozka = { id: number; poradi: number; nazev: string; popis: string | null; mnozstvi: number; jednotka: string; cena_jednotka: number; celkem: number }
@@ -87,6 +87,7 @@ export default function DokladDetail() {
               <div>{d.typ === "nabidka" ? "Platnost do" : "Splatnost"}: <b>{fDat(d.datum_splatnosti)}</b></div>
               <div>Variabilní symbol: <b>{d.vs}</b></div>
               <div>Způsob úhrady: <b>{d.zpusob_platby}</b></div>
+              {d.zpusob_doruceni && <div>Způsob doručení: <b>{d.zpusob_doruceni}</b></div>}
               {d.zaplaceno_at && <div>Zaplaceno: <b>{fDat(d.zaplaceno_at)}</b></div>}
             </div>
           </div>

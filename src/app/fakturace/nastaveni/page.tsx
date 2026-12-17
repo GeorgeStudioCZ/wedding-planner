@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 import AppShell from "@/components/AppShell"
 import { ibanZUctu } from "@/lib/iban"
+import FakturaceSeznamy from "@/components/FakturaceSeznamy"
 
 // ── Typy ──────────────────────────────────────────────────────────────────────
 type Projekt = {
@@ -318,6 +319,7 @@ function NastaveniInner() {
         {loading ? <span style={{ color: "var(--muted)", fontSize: 14 }}>Načítám…</span> : (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             {vystavovatel && <VystavovatelKarta data={vystavovatel} onChanged={nacti} />}
+            <FakturaceSeznamy />
             <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--ink)", margin: 0 }}>Projekty</h2>
             {projekty.map(p => (
               <ProjektKarta key={p.id} projekt={p} rady={rady.filter(r => r.projekt_id === p.id)} pocitadla={pocitadla}

@@ -17,7 +17,7 @@ export type PdfVystavovatel = {
 export type PdfDoklad = {
   typ: "faktura" | "zaloha" | "nabidka" | "dobropis"
   cislo: string; vs: string; mena: string; castka: number
-  datum_vystaveni: string; datum_splatnosti: string; zpusob_platby: string; poznamka: string | null
+  datum_vystaveni: string; datum_splatnosti: string; zpusob_platby: string; zpusob_doruceni?: string | null; poznamka: string | null
   odberatel: PdfOdberatel; vystavovatel: PdfVystavovatel
 }
 export type PdfPolozka = { nazev: string; popis: string | null; mnozstvi: number; jednotka: string; cena_jednotka: number; celkem: number }
@@ -67,7 +67,7 @@ function adresa(o: { ulice?: string | null; mesto?: string | null; psc?: string 
 // QR platba (český standard SPD)
 async function qrDataUrl(d: PdfDoklad): Promise<string | null> {
   const iban = d.vystavovatel.iban
-  if (!iban || d.typ === "nabidka") return null
+  if (!iban || d.typ === "nabidka" || !/převod/i.test(d.zpusob_platby)) return null
   const msg = `${TITULEK[d.typ]} ${d.cislo}`.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\*/g, " ").slice(0, 60)
   const spd = `SPD*1.0*ACC:${iban}*AM:${d.castka.toFixed(2)}*CC:${d.mena}*X-VS:${d.vs}*MSG:${msg}`
   return QRCode.toDataURL(spd, { margin: 1, width: 280, errorCorrectionLevel: "M" })
@@ -137,6 +137,8 @@ function FakturaDoc({ d, polozky, qr, obr }: { d: PdfDoklad; polozky: PdfPolozka
             {d.typ !== "nabidka" && v.ucet ? <Text>MONETA | {v.nazev}: {v.ucet}</Text> : null}
             {d.typ !== "nabidka" ? <Text>Variabilní symbol: {d.vs}</Text> : null}
             {d.typ !== "nabidka" && v.iban ? <Text>IBAN: {v.iban}  SWIFT: {v.swift}</Text> : null}
+            {d.typ !== "nabidka" ? <Text style={{ marginTop: 6 }}>Způsob úhrady: {d.zpusob_platby}</Text> : null}
+            {d.zpusob_doruceni ? <Text>Způsob doručení: {d.zpusob_doruceni}</Text> : null}
           </View>
           <View style={st.pravy}>
             <View style={[st.tecky, { height: 14 }]} />

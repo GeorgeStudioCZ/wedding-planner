@@ -49,6 +49,7 @@ export async function POST(req: NextRequest) {
         datum_vystaveni: b.datum_vystaveni || undefined,
         datum_splatnosti: b.datum_splatnosti || undefined,
         zpusob_platby: b.zpusob_platby ?? "",
+        zpusob_doruceni: String(b.zpusob_doruceni ?? "").trim(),
         poznamka: b.poznamka ?? "",
         cislo_rucne: b.cislo_rucne ?? "",
         polozky: polozky.map(p => ({
