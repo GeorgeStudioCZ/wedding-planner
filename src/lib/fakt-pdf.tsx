@@ -35,7 +35,6 @@ const C = { ink: "#111827", muted: "#6b7280", line: "#e5e7eb", soft: "#f3f4f6" }
 const st = StyleSheet.create({
   page: { fontFamily: "Roboto", fontSize: 9.5, color: C.ink, padding: 40, paddingBottom: 60 },
   hlava: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 22 },
-  logo: { maxWidth: 170, maxHeight: 62, objectFit: "contain" },
   titulek: { fontSize: 20, fontWeight: 700, textAlign: "right" },
   cislo: { fontSize: 12, textAlign: "right", marginTop: 3, color: C.muted },
   dvaSloupce: { flexDirection: "row", gap: 20, marginBottom: 16 },
@@ -60,7 +59,6 @@ const st = StyleSheet.create({
   dole: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: 22 },
   qrBox: { alignItems: "center" },
   qr: { width: 92, height: 92 }, qrT: { fontSize: 7.5, color: C.muted, marginTop: 2 },
-  razitko: { maxWidth: 170, maxHeight: 90, objectFit: "contain" },
 })
 
 function adresa(o: { ulice?: string | null; mesto?: string | null; psc?: string | null }) {
@@ -79,6 +77,23 @@ async function qrDataUrl(d: PdfDoklad): Promise<string | null> {
 
 export type PdfObrazky = { logo?: Buffer | null; razitko?: Buffer | null }
 
+// Přesný rozměr obrázku vepsaného do rámečku (z hlavičky PNG/JPG), aby byl zarovnaný k okraji
+function vepsat(b: Buffer, maxW: number, maxH: number): { width: number; height: number } | { maxWidth: number; maxHeight: number } {
+  let w = 0, h = 0
+  if (b.length > 24 && b.toString("ascii", 1, 4) === "PNG") { w = b.readUInt32BE(16); h = b.readUInt32BE(20) }
+  else if (b[0] === 0xff && b[1] === 0xd8) {
+    for (let i = 2; i + 9 < b.length; ) {
+      if (b[i] !== 0xff) break
+      const m = b[i + 1]
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { h = b.readUInt16BE(i + 5); w = b.readUInt16BE(i + 7); break }
+      i += 2 + b.readUInt16BE(i + 2)
+    }
+  }
+  if (!w || !h) return { maxWidth: maxW, maxHeight: maxH }
+  const k = Math.min(maxW / w, maxH / h)
+  return { width: w * k, height: h * k }
+}
+
 function FakturaDoc({ d, polozky, qr, obr }: { d: PdfDoklad; polozky: PdfPolozka[]; qr: string | null; obr: PdfObrazky }) {
   const v = d.vystavovatel, o = d.odberatel
   const jmenoVyst = v.obchodni_jmeno || v.nazev || ""
@@ -86,7 +101,7 @@ function FakturaDoc({ d, polozky, qr, obr }: { d: PdfDoklad; polozky: PdfPolozka
     <Document title={`${TITULEK[d.typ]} ${d.cislo}`} author={jmenoVyst} language="cs">
       <Page size="A4" style={st.page}>
         <View style={st.hlava}>
-          <View>{obr.logo ? <Image src={obr.logo} style={st.logo} /> : <Text style={{ fontSize: 16, fontWeight: 700 }}>{jmenoVyst}</Text>}</View>
+          <View>{obr.logo ? <Image src={obr.logo} style={vepsat(obr.logo, 210, 100)} /> : <Text style={{ fontSize: 16, fontWeight: 700 }}>{jmenoVyst}</Text>}</View>
           <View>
             <Text style={st.titulek}>{TITULEK[d.typ]}</Text>
             <Text style={st.cislo}>č. {d.cislo}</Text>
@@ -148,7 +163,7 @@ function FakturaDoc({ d, polozky, qr, obr }: { d: PdfDoklad; polozky: PdfPolozka
 
         <View style={st.dole} wrap={false}>
           <View style={st.qrBox}>{qr ? <><Image src={qr} style={st.qr} /><Text style={st.qrT}>QR platba</Text></> : <View />}</View>
-          {obr.razitko ? <Image src={obr.razitko} style={st.razitko} /> : <View />}
+          {obr.razitko ? <Image src={obr.razitko} style={vepsat(obr.razitko, 170, 90)} /> : <View />}
         </View>
 
         {v.paticka ? <Text style={st.paticka} fixed>{v.paticka}</Text> : null}
