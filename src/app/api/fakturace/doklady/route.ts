@@ -25,10 +25,14 @@ export async function POST(req: NextRequest) {
     }
 
     const db = adminDb()
-    const { data: projekt } = await db.from("fakt_projekty").select("obchodni_jmeno, ucet, iban").eq("id", projektId).single()
+    const { data: projekt } = await db.from("fakt_projekty").select("ucet, iban").eq("id", projektId).single()
     if (!projekt) return NextResponse.json({ ok: false, error: "Projekt neexistuje" }, { status: 404 })
-    if (!projekt.obchodni_jmeno || (typ !== "nabidka" && (!projekt.ucet || !projekt.iban))) {
-      return NextResponse.json({ ok: false, error: "Projekt nemá vyplněné obchodní jméno a bankovní účet — doplň je v Nastavení fakturace." }, { status: 400 })
+    const { data: vyst } = await db.from("fakt_vystavovatel").select("obchodni_jmeno").eq("id", 1).single()
+    if (!vyst?.obchodni_jmeno) {
+      return NextResponse.json({ ok: false, error: "Chybí obchodní jméno vystavovatele — doplň ho v Nastavení fakturace." }, { status: 400 })
+    }
+    if (typ !== "nabidka" && (!projekt.ucet || !projekt.iban)) {
+      return NextResponse.json({ ok: false, error: "Projekt nemá vyplněný bankovní účet — doplň ho v Nastavení fakturace." }, { status: 400 })
     }
 
     const supabase = await createClient()

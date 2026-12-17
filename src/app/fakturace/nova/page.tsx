@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import AppShell from "@/components/AppShell"
 
-type Projekt = { id: number; kod: string; nazev: string; obchodni_jmeno: string | null; ucet: string | null; splatnost_dni: number }
+type Projekt = { id: number; kod: string; nazev: string; ucet: string | null; splatnost_dni: number }
 type Zakaznik = { id: number; jmeno: string; prijmeni: string; firma: string | null; ico: string | null; dic: string | null; ulice: string | null; mesto: string | null; psc: string | null; email: string | null }
 type Polozka = { nazev: string; popis: string; mnozstvi: string; jednotka: string; cena: string }
 type Typ = "faktura" | "zaloha" | "nabidka"
@@ -51,7 +51,7 @@ function NovaInner() {
 
   useEffect(() => {
     Promise.all([
-      supabase.from("fakt_projekty").select("id, kod, nazev, obchodni_jmeno, ucet, splatnost_dni").eq("aktivni", true).order("poradi"),
+      supabase.from("fakt_projekty").select("id, kod, nazev, ucet, splatnost_dni").eq("aktivni", true).order("poradi"),
       supabase.from("zakaznici").select("id, jmeno, prijmeni, firma, ico, dic, ulice, mesto, psc, email").order("firma").order("prijmeni"),
     ]).then(([p, z]) => {
       const pr = (p.data ?? []) as Projekt[]
@@ -63,7 +63,7 @@ function NovaInner() {
   const projekt = projekty.find(p => p.id === projektId)
   const splatnost = splatnostRuce ?? plusDny(vystaveni, projekt?.splatnost_dni ?? 7)
   const celkem = useMemo(() => polozky.reduce((s, p) => s + Math.round(num(p.mnozstvi) * num(p.cena) * 100) / 100, 0), [polozky])
-  const projektChybi = projekt && (!projekt.obchodni_jmeno || (typ !== "nabidka" && !projekt.ucet))
+  const projektChybi = projekt && typ !== "nabidka" && !projekt.ucet
 
   function vyberZakaznika(text: string) {
     setHledatZak(text)
@@ -132,7 +132,7 @@ function NovaInner() {
           </div>
           {projektChybi && (
             <div style={{ marginTop: 12, padding: "9px 12px", borderRadius: 9, background: "#fef3c7", color: "#92400e", fontSize: 13 }}>
-              Projekt {projekt?.kod} nemá vyplněné obchodní jméno nebo bankovní účet. Doplň je v Nastavení fakturace, jinak doklad nepůjde vystavit.
+              Projekt {projekt?.kod} nemá vyplněný bankovní účet. Doplň ho v Nastavení fakturace, jinak doklad nepůjde vystavit.
             </div>
           )}
           <label style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 14, fontSize: 13, color: "var(--ink)", cursor: "pointer" }}>

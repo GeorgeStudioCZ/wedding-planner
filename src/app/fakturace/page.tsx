@@ -5,18 +5,18 @@ import Link from "next/link"
 import { supabase } from "@/lib/supabase"
 import AppShell from "@/components/AppShell"
 
-type Projekt = { id: number; kod: string; nazev: string; ucet: string | null; obchodni_jmeno: string | null; ico: string | null; ulice: string | null; logo_path: string | null }
+type Projekt = { id: number; kod: string; nazev: string; ucet: string | null; logo_path: string | null }
 
 export default function FakturaceDashboard() {
   const [projekty, setProjekty] = useState<Projekt[] | null>(null)
 
   useEffect(() => {
-    supabase.from("fakt_projekty").select("id, kod, nazev, ucet, obchodni_jmeno, ico, ulice, logo_path").eq("aktivni", true).order("poradi")
+    supabase.from("fakt_projekty").select("id, kod, nazev, ucet, logo_path").eq("aktivni", true).order("poradi")
       .then(({ data }) => setProjekty((data ?? []) as Projekt[]))
   }, [])
 
   const chybi = (p: Projekt) => [
-    !p.obchodni_jmeno && "obchodní jméno", !p.ico && "IČO", !p.ulice && "adresa", !p.ucet && "účet", !p.logo_path && "logo",
+    !p.ucet && "účet", !p.logo_path && "logo",
   ].filter(Boolean) as string[]
 
   return (
