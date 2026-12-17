@@ -4,10 +4,9 @@ import { Suspense, useEffect, useMemo, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import AppShell from "@/components/AppShell"
-import VyberOdberatele from "@/components/VyberOdberatele"
+import OdberatelKarta, { PRAZDNY_ODBERATEL, type Zakaznik } from "@/components/OdberatelKarta"
 
 type Projekt = { id: number; kod: string; nazev: string; ucet: string | null; splatnost_dni: number }
-type Zakaznik = { id: number; jmeno: string; prijmeni: string; firma: string | null; ico: string | null; dic: string | null; ulice: string | null; mesto: string | null; psc: string | null; email: string | null }
 type Polozka = { nazev: string; popis: string; mnozstvi: string; jednotka: string; cena: string }
 type Typ = "faktura" | "zaloha" | "nabidka"
 
@@ -16,13 +15,11 @@ const lbl: React.CSSProperties = { display: "block", fontSize: 12, fontWeight: 6
 const inp: React.CSSProperties = { width: "100%", padding: "8px 11px", borderRadius: 9, boxSizing: "border-box", border: "1.5px solid #e5e7eb", fontSize: 14, color: "var(--ink)", outline: "none", background: "white" }
 const karta: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 14, background: "var(--surface)", padding: "16px 18px", marginBottom: 14 }
 const h2: React.CSSProperties = { fontSize: 14, fontWeight: 700, color: "var(--ink)", margin: "0 0 12px" }
-const grid: React.CSSProperties = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }
 
 const lokalniDatum = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 function plusDny(iso: string, dny: number) { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + dny); return lokalniDatum(d) }
 const num = (s: string) => { const v = parseFloat(s.replace(/\s/g, "").replace(",", ".")); return isNaN(v) ? 0 : v }
 const fKc = (n: number) => new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n).replace(/ /g, " ") + " Kč"
-const zakLabel = (z: Zakaznik) => z.firma?.trim() || `${z.jmeno} ${z.prijmeni}`.trim()
 const prazdna = (): Polozka => ({ nazev: "", popis: "", mnozstvi: "1", jednotka: "ks", cena: "" })
 
 function Pole({ label, children }: { label: string; children: React.ReactNode }) { return <div><label style={lbl}>{label}</label>{children}</div> }
@@ -37,7 +34,7 @@ function NovaInner() {
   const [zakaznici, setZakaznici] = useState<Zakaznik[]>([])
   const [projektId, setProjektId] = useState<number | null>(null)
   const [zakaznikId, setZakaznikId] = useState<number | null>(null)
-  const [odb, setOdb] = useState({ jmeno: "", ico: "", dic: "", ulice: "", mesto: "", psc: "", email: "" })
+  const [odb, setOdb] = useState(PRAZDNY_ODBERATEL)
   const [vystaveni, setVystaveni] = useState(lokalniDatum(new Date()))
   const [splatnostRuce, setSplatnostRuce] = useState<string | null>(null)
   const [zpusobRuce, setZpusob] = useState<string | null>(null)
@@ -49,7 +46,6 @@ function NovaInner() {
   const [polozky, setPolozky] = useState<Polozka[]>([prazdna()])
   const [busy, setBusy] = useState(false)
   const [chyba, setChyba] = useState<string | null>(null)
-  const [aresMsg, setAresMsg] = useState<string | null>(null)
 
   useEffect(() => {
     Promise.all([
@@ -74,28 +70,12 @@ function NovaInner() {
   const celkem = useMemo(() => polozky.reduce((s, p) => s + Math.round(num(p.mnozstvi) * num(p.cena) * 100) / 100, 0), [polozky])
   const projektChybi = projekt && typ !== "nabidka" && !projekt.ucet
 
-  function vyberZakaznika(id: number) {
-    const z = zakaznici.find(x => x.id === id)
-    if (!z) return
-    setZakaznikId(z.id)
-    setOdb({ jmeno: zakLabel(z), ico: z.ico ?? "", dic: z.dic ?? "", ulice: z.ulice ?? "", mesto: z.mesto ?? "", psc: z.psc ?? "", email: z.email ?? "" })
-  }
-  async function ares() {
-    const ico = odb.ico.replace(/\s+/g, ""); setAresMsg(null)
-    if (!ico) { setAresMsg("Nejdřív vyplň IČO"); return }
-    try {
-      const j = await (await fetch(`/api/ares?ico=${encodeURIComponent(ico)}`)).json()
-      if (!j.ok) { setAresMsg(j.error ?? "Načtení se nepovedlo"); return }
-      setOdb(o => ({ ...o, ico: j.ico, jmeno: j.firma || o.jmeno, dic: j.dic || o.dic, ulice: j.ulice || o.ulice, mesto: j.mesto || o.mesto, psc: j.psc || o.psc }))
-      setAresMsg(`Načteno z ARES: ${j.firma}`)
-    } catch { setAresMsg("Chyba spojení s ARES") }
-  }
   const upravPolozku = (i: number, k: keyof Polozka, v: string) => setPolozky(ps => ps.map((p, j) => j === i ? { ...p, [k]: v } : p))
 
   async function vystav() {
     setChyba(null)
     if (!projektId) { setChyba("Vyber projekt"); return }
-    if (!odb.jmeno.trim()) { setChyba("Vyplň odběratele"); return }
+    if (!odb.jmeno.trim()) { setChyba("Vyber nebo vytvoř odběratele"); return }
     const platne = polozky.filter(p => p.nazev.trim() || num(p.cena) > 0)
     if (platne.length === 0) { setChyba("Přidej aspoň jednu položku"); return }
     if (!confirm(`Vystavit ${TYP_LABEL[typ].toLowerCase()} pro ${odb.jmeno.trim()} na ${fKc(celkem)}?\nPo vystavení už ji nepůjde upravit ani smazat.`)) return
@@ -121,9 +101,10 @@ function NovaInner() {
       <div style={{ padding: "24px 24px 60px" }}>
         <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--ink)", margin: "0 0 16px" }}>Nový doklad</h1>
 
-        <div style={karta}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(460px, 100%), 1fr))", gap: 14, marginBottom: 14 }}>
+        <div style={{ ...karta, marginBottom: 0 }}>
           <h2 style={h2}>Doklad</h2>
-          <div style={grid}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
             <Pole label="Typ">
               <select style={inp} value={typ} onChange={e => setTyp(e.target.value as Typ)}>
                 {(Object.keys(TYP_LABEL) as Typ[]).map(t => <option key={t} value={t}>{TYP_LABEL[t]}</option>)}
@@ -160,27 +141,11 @@ function NovaInner() {
           {rucne && <div style={{ marginTop: 10, maxWidth: 260 }}><input style={inp} placeholder="např. GS-2611/0003" value={cisloRucne} onChange={e => setCisloRucne(e.target.value)} /></div>}
         </div>
 
-        <div style={karta}>
+        <div style={{ ...karta, marginBottom: 0 }}>
           <h2 style={h2}>Odběratel</h2>
-          <div style={{ marginBottom: 12 }}>
-            <label style={lbl}>Vybrat ze zákazníků</label>
-            <VyberOdberatele style={inp} onVyber={vyberZakaznika}
-              volby={zakaznici.map(z => ({ id: z.id, label: zakLabel(z), detail: [z.ico && `IČO ${z.ico}`, z.mesto].filter(Boolean).join(" · ") }))
-                .filter(v => v.label).sort((x, y) => x.label.localeCompare(y.label, "cs"))} />
-          </div>
-          <div style={grid}>
-            <Pole label="Jméno / firma"><input style={inp} value={odb.jmeno} onChange={e => setOdb({ ...odb, jmeno: e.target.value })} /></Pole>
-            <Pole label="IČO"><div style={{ display: "flex", gap: 6 }}>
-              <input style={inp} value={odb.ico} onChange={e => setOdb({ ...odb, ico: e.target.value })} />
-              <button type="button" onClick={ares} style={{ padding: "6px 10px", borderRadius: 9, border: "1px solid var(--line)", background: "var(--surface)", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>ARES</button>
-            </div></Pole>
-            <Pole label="DIČ"><input style={inp} value={odb.dic} onChange={e => setOdb({ ...odb, dic: e.target.value })} /></Pole>
-            <Pole label="Ulice"><input style={inp} value={odb.ulice} onChange={e => setOdb({ ...odb, ulice: e.target.value })} /></Pole>
-            <Pole label="Město"><input style={inp} value={odb.mesto} onChange={e => setOdb({ ...odb, mesto: e.target.value })} /></Pole>
-            <Pole label="PSČ"><input style={inp} value={odb.psc} onChange={e => setOdb({ ...odb, psc: e.target.value })} /></Pole>
-            <Pole label="E-mail"><input style={inp} value={odb.email} onChange={e => setOdb({ ...odb, email: e.target.value })} /></Pole>
-          </div>
-          {aresMsg && <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 8 }}>{aresMsg}</div>}
+          <OdberatelKarta zakaznici={zakaznici} zakaznikId={zakaznikId} odb={odb} projektKod={projekt?.kod} inp={inp}
+            onZmena={setOdb} onVyber={(id, o) => { setZakaznikId(id); setOdb(o) }} onNovy={z => setZakaznici(zs => [...zs, z])} />
+        </div>
         </div>
 
         <div style={karta}>

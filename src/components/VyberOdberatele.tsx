@@ -8,8 +8,8 @@ type Volba = { id: number; label: string; detail: string }
 const norm = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
 
 /** Rozbalovací seznam zákazníků přímo pod políčkem: hledání psaním, posouvání, šipky a Enter */
-export default function VyberOdberatele({ volby, style, onVyber }: { volby: Volba[]; style: React.CSSProperties; onVyber: (id: number) => void }) {
-  const [text, setText] = useState("")
+export default function VyberOdberatele({ volby, style, onVyber, vychozi = "" }: { volby: Volba[]; style: React.CSSProperties; onVyber: (id: number) => void; vychozi?: string }) {
+  const [text, setText] = useState(vychozi)
   const [hledat, setHledat] = useState("")
   const [otevreno, setOtevreno] = useState(false)
   const [aktivni, setAktivni] = useState(0)
@@ -49,7 +49,7 @@ export default function VyberOdberatele({ volby, style, onVyber }: { volby: Volb
               <span style={{ color: "var(--muted)", fontSize: 12.5, textAlign: "right" }}>{v.detail}</span>
             </div>
           ))}
-          {nalezene.length === 0 && <div style={{ padding: "10px 12px", fontSize: 13, color: "var(--muted)" }}>Nikdo nenalezen — vyplň údaje do políček níže.</div>}
+          {nalezene.length === 0 && <div style={{ padding: "10px 12px", fontSize: 13, color: "var(--muted)" }}>Nikdo nenalezen — založ ho tlačítkem „Vytvořit odběratele“.</div>}
         </div>
       )}
     </div>
