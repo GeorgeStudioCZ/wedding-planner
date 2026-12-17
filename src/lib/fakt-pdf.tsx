@@ -31,34 +31,32 @@ const fKc = (n: number, mena = "CZK") =>
 const fMn = (n: number) => new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 3 }).format(n).replace(/ /g, " ")
 const fDat = (iso: string) => { const [y, m, d] = iso.slice(0, 10).split("-"); return `${Number(d)}. ${Number(m)}. ${y}` }
 
-const C = { ink: "#111827", muted: "#6b7280", line: "#e5e7eb", soft: "#f3f4f6" }
+const C = { ink: "#111111", muted: "#555555", dots: "#333333", grey: "#999999", band: "#d4eef6", bandInk: "#173a5e" }
 const st = StyleSheet.create({
-  page: { fontFamily: "Roboto", fontSize: 9.5, color: C.ink, padding: 40, paddingBottom: 60 },
-  hlava: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 22 },
-  titulek: { fontSize: 20, fontWeight: 700, textAlign: "right" },
-  cislo: { fontSize: 12, textAlign: "right", marginTop: 3, color: C.muted },
-  dvaSloupce: { flexDirection: "row", gap: 20, marginBottom: 16 },
-  box: { flex: 1, borderWidth: 1, borderColor: C.line, borderRadius: 6, padding: 10 },
-  boxNadpis: { fontSize: 8, fontWeight: 700, color: C.muted, textTransform: "uppercase", marginBottom: 5, letterSpacing: 0.6 },
-  jmeno: { fontSize: 11, fontWeight: 700, marginBottom: 2 },
-  radek: { marginTop: 1.5 },
-  platba: { flexDirection: "row", gap: 20, marginBottom: 18 },
-  kv: { flexDirection: "row", marginBottom: 3 },
-  k: { width: 95, color: C.muted },
-  v: { flex: 1, fontWeight: 700 },
-  thead: { flexDirection: "row", backgroundColor: C.soft, borderRadius: 4, paddingVertical: 6, paddingHorizontal: 6, fontWeight: 700, fontSize: 8.5 },
-  trow: { flexDirection: "row", paddingVertical: 6, paddingHorizontal: 6, borderBottomWidth: 1, borderBottomColor: C.line },
-  cNazev: { flex: 1 }, cMn: { width: 55, textAlign: "right" }, cJ: { width: 40, paddingLeft: 6 },
-  cCena: { width: 80, textAlign: "right" }, cCelkem: { width: 85, textAlign: "right" },
-  popis: { fontSize: 8, color: C.muted, marginTop: 2 },
-  soucet: { alignSelf: "flex-end", marginTop: 12, borderTopWidth: 2, borderTopColor: C.ink, paddingTop: 6, flexDirection: "row", gap: 16, minWidth: 230, justifyContent: "space-between" },
-  soucetT: { fontSize: 11, fontWeight: 700 }, soucetC: { fontSize: 14, fontWeight: 700 },
-  dph: { alignSelf: "flex-end", color: C.muted, fontSize: 8.5, marginTop: 4 },
-  poznamka: { marginTop: 16, fontSize: 9 },
-  paticka: { position: "absolute", left: 40, right: 40, bottom: 24, fontSize: 7.5, color: C.muted, textAlign: "center", borderTopWidth: 1, borderTopColor: C.line, paddingTop: 6 },
-  dole: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginTop: 22 },
-  qrBox: { alignItems: "center" },
-  qr: { width: 92, height: 92 }, qrT: { fontSize: 7.5, color: C.muted, marginTop: 2 },
+  page: { fontFamily: "Roboto", fontSize: 9, color: C.ink, paddingTop: 30, paddingHorizontal: 44, paddingBottom: 80 },
+  horni: { flexDirection: "row" },
+  levy: { width: "50%", paddingRight: 14, borderRightWidth: 1, borderRightStyle: "dotted", borderRightColor: C.dots },
+  pravy: { width: "50%", paddingLeft: 36 },
+  tecky: { borderBottomWidth: 1, borderBottomStyle: "dotted", borderBottomColor: C.dots },
+  nadpis: { fontSize: 8, fontWeight: 700, marginBottom: 3 },
+  jmeno: { fontSize: 10.5, marginBottom: 4 },
+  titulek: { fontSize: 21, marginBottom: 20 },
+  dodavatel: { flexDirection: "row", justifyContent: "space-between", minHeight: 122 },
+  registr: { fontSize: 7, color: C.muted, marginTop: 6, marginBottom: 14 },
+  thead: { flexDirection: "row", paddingHorizontal: 16, paddingTop: 12, paddingBottom: 9, borderBottomWidth: 1.6, borderBottomColor: C.ink, fontSize: 8.5 },
+  trow: { flexDirection: "row", paddingHorizontal: 16, paddingVertical: 8, borderBottomWidth: 0.8, borderBottomColor: C.grey, alignItems: "center", fontSize: 8.5 },
+  posledni: { borderBottomWidth: 1.6, borderBottomColor: C.ink },
+  cNazev: { flex: 1, paddingRight: 8 }, cMn: { width: 56, textAlign: "right" }, cJ: { width: 58, textAlign: "center" },
+  cCena: { width: 72, textAlign: "right" }, cCelkem: { width: 72, textAlign: "right" },
+  celkemT: { fontSize: 12, fontWeight: 700 }, celkemC: { fontSize: 13, fontWeight: 700 },
+  stred: { flexDirection: "row", marginTop: 4 },
+  qrRam: { width: 104, borderWidth: 1, borderColor: "#bbbbbb", alignItems: "center", paddingTop: 4, paddingBottom: 6 },
+  qr: { width: 90, height: 90 }, qrT: { fontSize: 8, fontWeight: 700, marginBottom: 2 },
+  pas: { flexDirection: "row", backgroundColor: C.band, color: C.bandInk, paddingVertical: 9, paddingHorizontal: 10, flex: 1 },
+  pasK: { fontSize: 7.5 }, pasV: { fontSize: 10.5, fontWeight: 700 },
+  paticka: { position: "absolute", left: 44, right: 44, bottom: 24 },
+  patickaRadek: { flexDirection: "row", justifyContent: "space-between", paddingBottom: 5, fontSize: 8.5 },
+  strana: { textAlign: "right", fontSize: 7, color: C.muted, marginTop: 8 },
 })
 
 function adresa(o: { ulice?: string | null; mesto?: string | null; psc?: string | null }) {
@@ -97,76 +95,116 @@ function vepsat(b: Buffer, maxW: number, maxH: number): { width: number; height:
 function FakturaDoc({ d, polozky, qr, obr }: { d: PdfDoklad; polozky: PdfPolozka[]; qr: string | null; obr: PdfObrazky }) {
   const v = d.vystavovatel, o = d.odberatel
   const jmenoVyst = v.obchodni_jmeno || v.nazev || ""
+  const datumSpl = d.typ === "nabidka" ? "Platnost do" : "Datum splatnosti"
+  const castkaT = d.typ === "nabidka" ? "Celková částka" : "Částka k uhrazení"
+  const pas = [
+    ...(d.typ === "nabidka" ? [] : [["Číslo účtu", v.ucet ?? ""], ["Variabilní symbol", d.vs]]),
+    [datumSpl, fDat(d.datum_splatnosti)],
+    [castkaT, fKc(d.castka, d.mena)],
+  ]
   return (
     <Document title={`${TITULEK[d.typ]} ${d.cislo}`} author={jmenoVyst} language="cs">
       <Page size="A4" style={st.page}>
-        <View style={st.hlava}>
-          <View>{obr.logo ? <Image src={obr.logo} style={vepsat(obr.logo, 210, 100)} /> : <Text style={{ fontSize: 16, fontWeight: 700 }}>{jmenoVyst}</Text>}</View>
-          <View>
-            <Text style={st.titulek}>{TITULEK[d.typ]}</Text>
-            <Text style={st.cislo}>č. {d.cislo}</Text>
+        {/* Hlavička: vlevo dodavatel s logem, vpravo číslo a odběratel */}
+        <View style={st.horni}>
+          <View style={st.levy}>
+            <View style={st.tecky}>
+              <View style={st.dodavatel}>
+                <View style={{ flex: 1, paddingRight: 8 }}>
+                  <Text style={st.nadpis}>DODAVATEL:</Text>
+                  <Text style={st.jmeno}>{jmenoVyst}</Text>
+                  {adresa(v).map((r, i) => <Text key={i}>{r}</Text>)}
+                  <Text>Česká republika</Text>
+                  {v.ico ? <Text style={{ marginTop: 12 }}>IČ: {v.ico}</Text> : null}
+                  {v.dic ? <Text>DIČ: {v.dic}</Text> : null}
+                </View>
+                {obr.logo ? <Image src={obr.logo} style={vepsat(obr.logo, 108, 108)} /> : null}
+              </View>
+              {v.paticka ? <Text style={st.registr}>{v.paticka}</Text> : <View style={{ height: 14 }} />}
+            </View>
+          </View>
+          <View style={st.pravy}>
+            <View style={[st.tecky, { minHeight: 70 }]}><Text style={st.titulek}>{TITULEK[d.typ]} {d.cislo}</Text></View>
+            <Text style={[st.nadpis, { marginTop: 14 }]}>ODBĚRATEL:</Text>
+            <Text style={[st.jmeno, { marginTop: 4 }]}>{o.jmeno}</Text>
+            {adresa(o).map((r, i) => <Text key={i}>{r}</Text>)}
+            <Text>Česká republika</Text>
           </View>
         </View>
 
-        <View style={st.dvaSloupce}>
-          <View style={st.box}>
-            <Text style={st.boxNadpis}>Dodavatel</Text>
-            <Text style={st.jmeno}>{jmenoVyst}</Text>
-            {adresa(v).map((r, i) => <Text key={i} style={st.radek}>{r}</Text>)}
-            {v.ico ? <Text style={st.radek}>IČO: {v.ico}</Text> : null}
-            {v.dic ? <Text style={st.radek}>DIČ: {v.dic}</Text> : null}
-            {v.email ? <Text style={st.radek}>{v.email}</Text> : null}
-            {v.telefon ? <Text style={st.radek}>{v.telefon}</Text> : null}
-            {v.web ? <Text style={st.radek}>{v.web}</Text> : null}
+        <View style={[st.horni, st.tecky]}>
+          <View style={[st.levy, { paddingTop: 22, paddingBottom: 14 }]}>
+            {d.typ !== "nabidka" && v.ucet ? <Text>MONETA | {v.nazev}: {v.ucet}</Text> : null}
+            {d.typ !== "nabidka" ? <Text>Variabilní symbol: {d.vs}</Text> : null}
+            {d.typ !== "nabidka" && v.iban ? <Text>IBAN: {v.iban}  SWIFT: {v.swift}</Text> : null}
           </View>
-          <View style={st.box}>
-            <Text style={st.boxNadpis}>Odběratel</Text>
-            <Text style={st.jmeno}>{o.jmeno}</Text>
-            {adresa(o).map((r, i) => <Text key={i} style={st.radek}>{r}</Text>)}
-            {o.ico ? <Text style={st.radek}>IČO: {o.ico}</Text> : null}
-            {o.dic ? <Text style={st.radek}>DIČ: {o.dic}</Text> : null}
-          </View>
-        </View>
-
-        <View style={st.platba}>
-          <View style={{ flex: 1 }}>
-            {v.ucet ? <View style={st.kv}><Text style={st.k}>Číslo účtu</Text><Text style={st.v}>{v.ucet}</Text></View> : null}
-            {v.iban ? <View style={st.kv}><Text style={st.k}>IBAN</Text><Text style={st.v}>{v.iban}</Text></View> : null}
-            {v.swift ? <View style={st.kv}><Text style={st.k}>SWIFT</Text><Text style={st.v}>{v.swift}</Text></View> : null}
-            <View style={st.kv}><Text style={st.k}>Variabilní symbol</Text><Text style={st.v}>{d.vs}</Text></View>
-            <View style={st.kv}><Text style={st.k}>Způsob úhrady</Text><Text style={st.v}>{d.zpusob_platby}</Text></View>
-          </View>
-          <View style={{ flex: 1 }}>
-            <View style={st.kv}><Text style={st.k}>Datum vystavení</Text><Text style={st.v}>{fDat(d.datum_vystaveni)}</Text></View>
-            <View style={st.kv}><Text style={st.k}>{d.typ === "nabidka" ? "Platnost do" : "Datum splatnosti"}</Text><Text style={st.v}>{fDat(d.datum_splatnosti)}</Text></View>
+          <View style={st.pravy}>
+            <View style={[st.tecky, { height: 14 }]} />
+            <View style={{ flexDirection: "row", justifyContent: "space-between", paddingTop: 12, paddingBottom: 14 }}>
+              <View>
+                {o.ico ? <Text>IČ: {o.ico}</Text> : null}
+                {o.dic ? <Text>DIČ: {o.dic}</Text> : null}
+              </View>
+              <View>
+                <Text>Datum vystavení: {fDat(d.datum_vystaveni)}</Text>
+                <Text>{datumSpl}: {fDat(d.datum_splatnosti)}</Text>
+              </View>
+            </View>
           </View>
         </View>
 
+        {/* Položky */}
         <View style={st.thead}>
-          <Text style={st.cNazev}>Položka</Text><Text style={st.cMn}>Množství</Text><Text style={st.cJ}>Jedn.</Text>
-          <Text style={st.cCena}>Cena / jedn.</Text><Text style={st.cCelkem}>Celkem</Text>
+          <Text style={st.cNazev}>Název položky a popis</Text><Text style={st.cMn}>Množství</Text><Text style={st.cJ}>Jednotka</Text>
+          <Text style={st.cCena}>Cena položky</Text><Text style={st.cCelkem}>Celkem</Text>
         </View>
         {polozky.map((p, i) => (
-          <View key={i} style={st.trow} wrap={false}>
-            <View style={st.cNazev}><Text>{p.nazev}</Text>{p.popis ? <Text style={st.popis}>{p.popis}</Text> : null}</View>
+          <View key={i} style={i === polozky.length - 1 ? [st.trow, st.posledni] : st.trow} wrap={false}>
+            <View style={st.cNazev}><Text>{p.nazev}</Text>{p.popis ? <Text>{p.popis}</Text> : null}</View>
             <Text style={st.cMn}>{fMn(p.mnozstvi)}</Text><Text style={st.cJ}>{p.jednotka}</Text>
             <Text style={st.cCena}>{fKc(p.cena_jednotka, d.mena)}</Text><Text style={st.cCelkem}>{fKc(p.celkem, d.mena)}</Text>
           </View>
         ))}
 
-        <View style={st.soucet} wrap={false}>
-          <Text style={st.soucetT}>{d.typ === "zaloha" ? "Záloha k úhradě" : d.typ === "nabidka" ? "Celkem" : "Celkem k úhradě"}</Text>
-          <Text style={st.soucetC}>{fKc(d.castka, d.mena)}</Text>
+        {/* Poznámka, celkem, razítko, QR */}
+        <View wrap={false}>
+          <View style={st.stred}>
+            <View style={[st.levy, { paddingTop: 10, paddingLeft: 16, justifyContent: "space-between" }]}>
+              <View>
+                <Text style={{ fontSize: 8 }}>Poznámka: {v.text_dph}</Text>
+                {d.poznamka ? <Text style={{ fontSize: 8, marginTop: 4 }}>{d.poznamka}</Text> : null}
+              </View>
+            </View>
+            <View style={{ width: "50%", paddingLeft: 16 }}>
+              <View style={[st.tecky, { flexDirection: "row", justifyContent: "space-between", paddingVertical: 12, paddingLeft: 30, paddingRight: 16 }]}>
+                <Text style={st.celkemT}>{d.typ === "zaloha" ? "Záloha celkem:" : "Celkem:"}</Text>
+                <Text style={st.celkemC}>{fKc(d.castka, d.mena)}</Text>
+              </View>
+              <View style={{ minHeight: 100, paddingTop: 10 }}>
+                <Text style={{ fontSize: 7, color: C.muted }}>Podpis a razítko:</Text>
+                {obr.razitko ? <View style={{ alignItems: "center", marginTop: 2 }}><Image src={obr.razitko} style={vepsat(obr.razitko, 165, 85)} /></View> : null}
+              </View>
+            </View>
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "flex-end", marginTop: 6 }}>
+            {qr ? <View style={st.qrRam}><Text style={st.qrT}>QR Platba</Text><Image src={qr} style={st.qr} /></View> : null}
+            <View style={st.pas}>
+              {pas.map(([k, h]) => (
+                <View key={k} style={{ flex: 1, paddingLeft: 6 }}><Text style={st.pasK}>{k}</Text><Text style={st.pasV}>{h}</Text></View>
+              ))}
+            </View>
+          </View>
         </View>
-        {v.text_dph ? <Text style={st.dph}>{v.text_dph}</Text> : null}
-        {d.poznamka ? <Text style={st.poznamka}>{d.poznamka}</Text> : null}
 
-        <View style={st.dole} wrap={false}>
-          <View style={st.qrBox}>{qr ? <><Image src={qr} style={st.qr} /><Text style={st.qrT}>QR platba</Text></> : <View />}</View>
-          {obr.razitko ? <Image src={obr.razitko} style={vepsat(obr.razitko, 170, 90)} /> : <View />}
+        {/* Patička */}
+        <View style={st.paticka} fixed>
+          <View style={[st.patickaRadek, st.tecky]}>
+            <Text><Text style={{ fontWeight: 700 }}>Vystavil: </Text>{jmenoVyst}</Text>
+            <Text>{v.telefon}</Text>
+            <Text>{[v.email, v.web].filter(Boolean).join("  |  ")}</Text>
+          </View>
+          <Text style={st.strana} render={({ pageNumber, totalPages }) => `Strana ${pageNumber}/${totalPages}`} />
         </View>
-
-        {v.paticka ? <Text style={st.paticka} fixed>{v.paticka}</Text> : null}
       </Page>
     </Document>
   )
