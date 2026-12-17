@@ -21,7 +21,7 @@ export default function FakturaceDashboard() {
 
   return (
     <AppShell module="fak">
-      <div style={{ padding: "24px 24px 48px", maxWidth: 1000, margin: "0 auto" }}>
+      <div style={{ padding: "24px 24px 48px" }}>
         <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--ink)", margin: 0 }}>Fakturace</h1>
         <p style={{ fontSize: 13, color: "var(--muted)", margin: "4px 0 20px" }}>Přehled faktur a stavu nastavení projektů</p>
 

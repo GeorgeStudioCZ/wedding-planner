@@ -59,7 +59,7 @@ export default function FakturaSeznam({ typ, titulek, popis, nova }: { typ: Typ;
 
   return (
     <AppShell module="fak">
-      <div style={{ padding: "24px 24px 48px", maxWidth: 1100, margin: "0 auto" }}>
+      <div style={{ padding: "24px 24px 48px" }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12, flexWrap: "wrap", marginBottom: 16 }}>
           <div>
             <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--ink)", margin: 0 }}>{titulek}</h1>

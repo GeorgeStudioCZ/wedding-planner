@@ -55,7 +55,7 @@ export default function DokladDetail() {
 
   return (
     <AppShell module="fak">
-      <div style={{ padding: "24px 24px 60px", maxWidth: 900, margin: "0 auto" }}>
+      <div style={{ padding: "24px 24px 60px" }}>
         <Link href={SEZNAM[d.typ]} style={{ fontSize: 13, color: "var(--muted)", textDecoration: "none" }}>← {TYP[d.typ]}</Link>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap", margin: "8px 0 16px" }}>
           <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--ink)", margin: 0, fontFamily: "var(--font-mono)" }}>{d.cislo}</h1>

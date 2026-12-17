@@ -199,7 +199,7 @@ function FakturaPageInner() {
 
   return (
     <AppShell module={from}>
-      <div style={{ padding: "24px 24px 48px", maxWidth: 1100, margin: "0 auto" }}>
+      <div style={{ padding: "24px 24px 48px" }}>
 
         {/* Nadpis */}
         <div style={{ marginBottom: 16, display: "flex", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
