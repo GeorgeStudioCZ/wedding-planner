@@ -1,10 +1,8 @@
 "use client"
 
-import { Suspense, useCallback, useEffect, useState } from "react"
-import { useSearchParams } from "next/navigation"
-import Link from "next/link"
+import { useCallback, useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
-import AppShell, { AppModule } from "@/components/AppShell"
+import AppShell from "@/components/AppShell"
 import { ibanZUctu } from "@/lib/iban"
 
 // ── Typy ──────────────────────────────────────────────────────────────────────
@@ -231,8 +229,6 @@ function ProjektKarta({ projekt, rady, pocitadla, otevrene, onToggle, onChanged 
 
 // ── Stránka ───────────────────────────────────────────────────────────────────
 function NastaveniInner() {
-  const params = useSearchParams()
-  const from = (params.get("from") ?? "studio") as AppModule
   const [projekty, setProjekty] = useState<Projekt[]>([])
   const [rady, setRady] = useState<Rada[]>([])
   const [pocitadla, setPocitadla] = useState<Pocitadlo[]>([])
@@ -267,7 +263,7 @@ function NastaveniInner() {
   }
 
   return (
-    <AppShell module={from}>
+    <AppShell module="fak">
       <div style={{ padding: "24px 24px 48px", maxWidth: 1000, margin: "0 auto" }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 16, flexWrap: "wrap" }}>
           <div>
@@ -275,7 +271,6 @@ function NastaveniInner() {
             <p style={{ fontSize: 13, color: "var(--muted)", margin: "4px 0 0" }}>Projekty, bankovní účty, loga a číselné řady pro vlastní fakturační systém</p>
           </div>
           <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
-            <Link href={`/fakturace?from=${from}`} style={{ ...btn, textDecoration: "none" }}>← Fakturace</Link>
             <button type="button" onClick={pridejProjekt} style={btnPrimary}>+ Přidat projekt</button>
           </div>
         </div>
@@ -295,5 +290,5 @@ function NastaveniInner() {
 }
 
 export default function NastaveniFakturacePage() {
-  return <Suspense fallback={null}><NastaveniInner /></Suspense>
+  return <NastaveniInner />
 }

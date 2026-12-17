@@ -5,6 +5,6 @@ import { useRouter } from "next/navigation"
 
 export default function GeoFakturaceRedirect() {
   const router = useRouter()
-  useEffect(() => { router.replace("/fakturace?from=studio") }, [router])
+  useEffect(() => { router.replace("/fakturace/archiv?from=studio") }, [router])
   return null
 }

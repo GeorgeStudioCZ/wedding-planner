@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { useState } from "react"
 import { createClient } from "@/lib/supabase-browser"
 
-export type AppModule = "wed" | "van" | "studio"
+export type AppModule = "fak" | "wed" | "van" | "studio"
 
 // ── Inline SVG icon helper ──────────────────────────────────────────────────
 function Ico({ d, size = 16 }: { d: string | string[]; size?: number }) {
@@ -45,7 +45,7 @@ const NAV_WED = [
   { key: "kalendar",     label: "Kalendář",      href: "/svatby/kalendar",         ico: I.calendar },
   { key: "schuzky",      label: "Schůzky",       href: "/svatby/schuzky",          ico: I.video },
   { key: "klienti",      label: "Klienti",       href: "/zakaznici?from=wed",      ico: I.users },
-  { key: "fakturace",    label: "Fakturace",     href: "/fakturace?from=wed",      ico: I.receipt },
+  { key: "fakturace",    label: "Fakturace",     href: "/fakturace/archiv?from=wed",      ico: I.receipt },
   { key: "komunikace",   label: "Komunikace",    href: "/komunikace?from=wed",     ico: I.mail },
   { key: "nastaveni",    label: "Nastavení",     href: "/svatby/nastaveni",        ico: I.settings },
 ]
@@ -56,18 +56,29 @@ const NAV_VAN = [
   { key: "kalendar",   label: "Kalendář",   href: "/pujcovna/kalendar",          ico: I.calendar },
   { key: "klienti",    label: "Zákazníci",  href: "/zakaznici?from=van",         ico: I.users },
   { key: "cenik",      label: "Ceník",      href: "/pujcovna/cenik",             ico: I.wallet },
-  { key: "fakturace",  label: "Fakturace",  href: "/fakturace?from=van",         ico: I.receipt },
+  { key: "fakturace",  label: "Fakturace",  href: "/fakturace/archiv?from=van",         ico: I.receipt },
   { key: "komunikace", label: "Komunikace", href: "/komunikace?from=van",        ico: I.mail },
 ]
 
 const NAV_STUDIO = [
   { key: "home",       label: "Přehled",      href: "/george",                    ico: I.home },
   { key: "reporty",    label: "Reporty",      href: "/george/reporty",            ico: I.barChart },
-  { key: "fakturace",  label: "Fakturace",    href: "/fakturace?from=studio",     ico: I.receipt },
+  { key: "fakturace",  label: "Fakturace",    href: "/fakturace/archiv?from=studio",     ico: I.receipt },
   { key: "cenik",      label: "Ceník služeb", href: "/george/cenik",              ico: I.wallet },
   { key: "hosting",    label: "Správa hostingu", href: "/george/hosting",         ico: I.globe },
   { key: "klienti",    label: "Zákazníci",    href: "/zakaznici?from=studio",     ico: I.users },
   { key: "komunikace", label: "Komunikace",   href: "/komunikace?from=studio",    ico: I.mail },
+]
+
+const NAV_FAK = [
+  { key: "home",       label: "Přehled",          href: "/fakturace",            ico: I.home },
+  { key: "vystavene",  label: "Vystavené faktury", href: "/fakturace/vystavene", ico: I.receipt },
+  { key: "zalohove",   label: "Zálohové faktury",  href: "/fakturace/zalohove",  ico: I.wallet },
+  { key: "nabidky",    label: "Cenové nabídky",    href: "/fakturace/nabidky",   ico: I.list },
+  { key: "prijate",    label: "Přijaté faktury",   href: "/fakturace/prijate",   ico: I.barChart },
+  { key: "klienti",    label: "Zákazníci",         href: "/zakaznici?from=fak",  ico: I.users },
+  { key: "archiv",     label: "Archiv ze SuperFaktury", href: "/fakturace/archiv", ico: I.mail },
+  { key: "nastaveni",  label: "Nastavení",         href: "/fakturace/nastaveni", ico: I.settings },
 ]
 
 // ── Component ───────────────────────────────────────────────────────────────
@@ -77,7 +88,7 @@ export default function AppShell({ module, children, extraActions }: { module: A
   const [mobileOpen, setMobileOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(true)
 
-  const nav = module === "wed" ? NAV_WED : module === "van" ? NAV_VAN : NAV_STUDIO
+  const nav = module === "fak" ? NAV_FAK : module === "wed" ? NAV_WED : module === "van" ? NAV_VAN : NAV_STUDIO
   const isActive = (href: string) => pathname === href.split("?")[0]
 
   async function signOut() {
@@ -87,14 +98,16 @@ export default function AppShell({ module, children, extraActions }: { module: A
     router.refresh()
   }
 
-  const ctaLabel = module === "wed" ? "Nová zakázka" : module === "van" ? "Nová rezervace" : "Nová aktivita"
-  const ctaHref  = module === "wed" ? "/svatby/zakazky/nova" : module === "van" ? "/pujcovna/kalendar?nova=1" : "/george"
-  const accent   = module === "wed"
+  const ctaLabel = module === "fak" ? "Nová faktura" : module === "wed" ? "Nová zakázka" : module === "van" ? "Nová rezervace" : "Nová aktivita"
+  const ctaHref  = module === "fak" ? "/fakturace/vystavene" : module === "wed" ? "/svatby/zakazky/nova" : module === "van" ? "/pujcovna/kalendar?nova=1" : "/george"
+  const accent   = module === "fak"
+    ? "linear-gradient(135deg, var(--fak-grad-a), var(--fak-grad-b))"
+    : module === "wed"
     ? "linear-gradient(135deg, var(--wed-grad-a), var(--wed-grad-b))"
     : module === "van"
     ? "linear-gradient(135deg, var(--van-grad-a), var(--van-grad-b))"
     : "linear-gradient(135deg, var(--studio-grad-a), var(--studio-grad-b))"
-  const accentGlow = module === "wed" ? "rgba(255,106,139,.32)" : module === "van" ? "rgba(45,212,166,.3)" : "rgba(99,102,241,.3)"
+  const accentGlow = module === "fak" ? "rgba(245,158,11,.32)" : module === "wed" ? "rgba(255,106,139,.32)" : module === "van" ? "rgba(45,212,166,.3)" : "rgba(99,102,241,.3)"
 
   // ── Sidebar obsah (sdílený mezi desktop+mobil) ───────────────────────────
   const sidebarContent = (
@@ -117,7 +130,7 @@ export default function AppShell({ module, children, extraActions }: { module: A
 
       {/* Section label */}
       <div style={{ padding: "12px 14px 6px", fontSize: 10, letterSpacing: ".14em", textTransform: "uppercase", color: "#5a5b66", fontFamily: "var(--font-mono)" }}>
-        {module === "wed" ? "FotímePříběhy.cz" : module === "van" ? "Stanujnaautě.cz" : "GeorgeStudio.cz"}
+        {module === "fak" ? "Fakturace" : module === "wed" ? "FotímePříběhy.cz" : module === "van" ? "Stanujnaautě.cz" : "GeorgeStudio.cz"}
       </div>
 
       {/* Nav */}
@@ -174,6 +187,7 @@ export default function AppShell({ module, children, extraActions }: { module: A
           Modul
         </div>
         {([
+          { mod: "fak"    as AppModule, label: "Fakturace",          sub: "Faktury a účty", href: "/fakturace", grad: "linear-gradient(135deg, var(--fak-grad-a), var(--fak-grad-b))" },
           { mod: "wed"    as AppModule, label: "FotímePříběhy.cz",   sub: "Sezóna 2026", href: "/svatby",   grad: "linear-gradient(135deg, var(--wed-grad-a), var(--wed-grad-b))" },
           { mod: "van"    as AppModule, label: "Stanujnaautě.cz", sub: "Sezóna 2026", href: "/pujcovna", grad: "linear-gradient(135deg, var(--van-grad-a), var(--van-grad-b))" },
           { mod: "studio" as AppModule, label: "GeorgeStudio.cz",     sub: "Časomíra",    href: "/george",   grad: "linear-gradient(135deg, var(--studio-grad-a), var(--studio-grad-b))" },
@@ -284,7 +298,7 @@ export default function AppShell({ module, children, extraActions }: { module: A
           }}>
             <Ico d={I.search} size={15} />
             <span style={{ fontSize: 13.5, flex: 1, color: "var(--muted)" }}>
-              {module === "wed" ? "Hledat zakázku, klienta, lokaci…" : module === "van" ? "Hledat rezervaci, zákazníka…" : "Hledat aktivitu, zákazníka…"}
+              {module === "fak" ? "Hledat fakturu, odběratele…" : module === "wed" ? "Hledat zakázku, klienta, lokaci…" : module === "van" ? "Hledat rezervaci, zákazníka…" : "Hledat aktivitu, zákazníka…"}
             </span>
             <kbd style={{
               fontFamily: "var(--font-mono)", fontSize: 10.5,
