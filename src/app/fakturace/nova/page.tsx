@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import AppShell from "@/components/AppShell"
+import VyberOdberatele from "@/components/VyberOdberatele"
 
 type Projekt = { id: number; kod: string; nazev: string; ucet: string | null; splatnost_dni: number }
 type Zakaznik = { id: number; jmeno: string; prijmeni: string; firma: string | null; ico: string | null; dic: string | null; ulice: string | null; mesto: string | null; psc: string | null; email: string | null }
@@ -36,7 +37,6 @@ function NovaInner() {
   const [zakaznici, setZakaznici] = useState<Zakaznik[]>([])
   const [projektId, setProjektId] = useState<number | null>(null)
   const [zakaznikId, setZakaznikId] = useState<number | null>(null)
-  const [hledatZak, setHledatZak] = useState("")
   const [odb, setOdb] = useState({ jmeno: "", ico: "", dic: "", ulice: "", mesto: "", psc: "", email: "" })
   const [vystaveni, setVystaveni] = useState(lokalniDatum(new Date()))
   const [splatnostRuce, setSplatnostRuce] = useState<string | null>(null)
@@ -74,9 +74,8 @@ function NovaInner() {
   const celkem = useMemo(() => polozky.reduce((s, p) => s + Math.round(num(p.mnozstvi) * num(p.cena) * 100) / 100, 0), [polozky])
   const projektChybi = projekt && typ !== "nabidka" && !projekt.ucet
 
-  function vyberZakaznika(text: string) {
-    setHledatZak(text)
-    const z = zakaznici.find(x => zakLabel(x) === text)
+  function vyberZakaznika(id: number) {
+    const z = zakaznici.find(x => x.id === id)
     if (!z) return
     setZakaznikId(z.id)
     setOdb({ jmeno: zakLabel(z), ico: z.ico ?? "", dic: z.dic ?? "", ulice: z.ulice ?? "", mesto: z.mesto ?? "", psc: z.psc ?? "", email: z.email ?? "" })
@@ -165,8 +164,9 @@ function NovaInner() {
           <h2 style={h2}>Odběratel</h2>
           <div style={{ marginBottom: 12 }}>
             <label style={lbl}>Vybrat ze zákazníků</label>
-            <input style={inp} list="zakaznici-seznam" placeholder="Začni psát jméno nebo firmu…" value={hledatZak} onChange={e => vyberZakaznika(e.target.value)} />
-            <datalist id="zakaznici-seznam">{zakaznici.map(z => <option key={z.id} value={zakLabel(z)} />)}</datalist>
+            <VyberOdberatele style={inp} onVyber={vyberZakaznika}
+              volby={zakaznici.map(z => ({ id: z.id, label: zakLabel(z), detail: [z.ico && `IČO ${z.ico}`, z.mesto].filter(Boolean).join(" · ") }))
+                .filter(v => v.label).sort((x, y) => x.label.localeCompare(y.label, "cs"))} />
           </div>
           <div style={grid}>
             <Pole label="Jméno / firma"><input style={inp} value={odb.jmeno} onChange={e => setOdb({ ...odb, jmeno: e.target.value })} /></Pole>
