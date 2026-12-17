@@ -10,7 +10,7 @@ type Radek = {
   id: number; cislo: string; stav: "vystavena" | "zaplacena" | "storno"; projekt_id: number
   odberatel: { jmeno?: string }; datum_vystaveni: string; datum_splatnosti: string; castka: number; zaplaceno_at: string | null
 }
-type Projekt = { id: number; kod: string }
+type Projekt = { id: number; kod: string; nazev: string }
 
 const fKc = (n: number) => new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 2 }).format(n).replace(/ /g, " ") + " Kč"
 const fDat = (iso: string) => { const [y, m, d] = iso.slice(0, 10).split("-"); return `${Number(d)}. ${Number(m)}. ${y}` }
@@ -29,7 +29,7 @@ export default function FakturaSeznam({ typ, titulek, popis, nova }: { typ: Typ;
   useEffect(() => {
     Promise.all([
       supabase.from("fakt_doklady").select("id, cislo, stav, projekt_id, odberatel, datum_vystaveni, datum_splatnosti, castka, zaplaceno_at").eq("typ", typ).order("datum_vystaveni", { ascending: false }).order("id", { ascending: false }),
-      supabase.from("fakt_projekty").select("id, kod").order("poradi"),
+      supabase.from("fakt_projekty").select("id, kod, nazev").order("poradi"),
     ]).then(([d, p]) => {
       if (d.error) setChyba(d.error.message)
       setRadky((d.data ?? []) as Radek[]); setProjekty((p.data ?? []) as Projekt[])
@@ -72,7 +72,7 @@ export default function FakturaSeznam({ typ, titulek, popis, nova }: { typ: Typ;
           <input style={{ ...sel, minWidth: 200 }} placeholder="Hledat číslo nebo odběratele…" value={hledat} onChange={e => setHledat(e.target.value)} />
           <select style={sel} value={fProjekt} onChange={e => setFProjekt(e.target.value)}>
             <option value="">Všechny projekty</option>
-            {projekty.map(p => <option key={p.id} value={p.id}>{p.kod}</option>)}
+            {projekty.map(p => <option key={p.id} value={p.id}>{p.nazev}</option>)}
           </select>
           <select style={sel} value={fStav} onChange={e => setFStav(e.target.value)}>
             <option value="">Všechny stavy</option>
